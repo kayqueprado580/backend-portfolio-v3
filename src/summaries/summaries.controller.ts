@@ -23,13 +23,13 @@ import { SummaryDTO } from './dto/summary.dto'
       return this.summariesService.findOne(+id);
     }
 
-    @Patch(':id')
-    update(@Param('id') id: string, @Body() summaryDTO: SummaryDTO) {
-      return this.summariesService.update(+id, summaryDTO);
-    }
+    // @Patch(':id')
+    // update(@Param('id') id: string, @Body() summaryDTO: SummaryDTO) {
+    //   return this.summariesService.update(+id, summaryDTO);
+    // }
 
-    @Delete(':id')
-    remove(@Param('id') id: string) {
-      return this.summariesService.remove(+id);
-    }
+    // @Delete(':id')
+    // remove(@Param('id') id: string) {
+    //   return this.summariesService.remove(+id);
+    // }
   }

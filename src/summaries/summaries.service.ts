@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+// import { PrismaClient } from '@prisma/client';
 import { PrismaService } from 'src/database/prisma.service';
 import { SummaryDTO } from './dto/summary.dto'
 
@@ -10,15 +11,14 @@ export class SummariesService {
 
   constructor(private prisma: PrismaService) {}
 
-  create(summaryDTO: SummaryDTO) {
-    const { title, subtitle, body} = summaryDTO
-    const summary = this.prisma.summary.create({
+  async create(data: SummaryDTO) {
+    const { title, subtitle, body} = data
+    const summary = await this.prisma.summary.create({
       data: 
       {
         title,
         subtitle,
-        body,
-        userId: 1,
+        body
       }
     })
     
@@ -27,19 +27,23 @@ export class SummariesService {
     }
   }
 
-  findAll() {
-    return `This action returns all summaries`;
+  async findAll() {
+    return this.prisma.summary.findMany()
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} summary`;
+    return this.prisma.summary.findUnique({
+      where: {
+        id,
+      }
+    })
   }
 
-  update(id: number, summaryDTO: SummaryDTO) {
-    return `This action updates a #${id} summary`;
-  }
+  // update(id: number, summaryDTO: SummaryDTO) {
+  //   return `This action updates a #${id} summary`;
+  // }
 
-  remove(id: number) {
-    return `This action removes a #${id} summary`;
-  }
+  // remove(id: number) {
+  //   return `This action removes a #${id} summary`;
+  // }
 }

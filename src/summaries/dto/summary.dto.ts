@@ -3,7 +3,6 @@ export class SummaryDTO {
     title: string;
     subtitle: string;
     body: string;
-    userId: number;
-    createdAt?: Date;
-    updatedAt?: Date;
+    createdAt: Date;
+    updatedAt: Date;
 }
