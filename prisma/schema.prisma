@@ -16,8 +16,8 @@ model User {
   name        String
   username    String
   password    String
-  code_access Int
-  summaries   Summary[]
+  // code_access Int
+  // summaries   Summary[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
@@ -29,8 +29,8 @@ model Summary {
   title     String
   subtitle  String
   body      String
-  user      User     @relation(fields: [userId], references: [id])
-  userId    Int      @unique
+  // user      User     @relation(fields: [userId], references: [id])
+  // userId    Int      @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
