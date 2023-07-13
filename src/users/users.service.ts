@@ -14,6 +14,19 @@ export class UsersService {
 		return await this.prisma.user.findMany({})
 	}
 
+	async findOne(id: number) {
+		const userExists = await this.checkUserExists(id)
+		if (!userExists) {
+			throw new Error("User does not exists!");
+		}
+
+		return await this.prisma.user.findUnique({
+			where: {
+				id,
+			}
+		})
+	}
+
 	async findOneByToken(username: string) {
 		return await this.prisma.user.findUnique({
 			where: {
@@ -23,7 +36,7 @@ export class UsersService {
 	}
 
 	async create(userDTO: UserDTO): Promise<User> {
-		const userExists = await this.checkUserExists(userDTO.username, userDTO.email)
+		const userExists = await this.checkAlredyUserOrEmailExists(userDTO.username, userDTO.email)
 		if (userExists) {
 			throw new Error("User or email exists!");
 		}
@@ -42,55 +55,65 @@ export class UsersService {
 		}
 	}
 
-	// async findOne(id: number) {
-	//   const summaryExists = await this.checkSummaryExists(id)
-	//   if(!summaryExists)
-	//   {
-	//     throw new Error("Summary does not exists!");
-	//   }
+	async update(id: number, userDTO: UserDTO): Promise<User> {
+		const userExists = await this.checkUserExists(id)
+		if (!userExists) {
+			throw new Error("User does not exists!");
+		}
 
-	//   return await this.prisma.summary.findUnique({
-	//     where: {
-	//       id,
-	//     }
-	//   })
-	// }
+		const alredyUserOrEmailExists = await this.checkAlredyUserOrEmailExists(userDTO.username, userDTO.email)
+		if (alredyUserOrEmailExists) {
+			throw new Error("User or email exists!");
+		}
 
-	// async update(id: number, data: SummaryDTO) {
-	//   const summaryExists = await this.checkSummaryExists(id)
-	//   if(!summaryExists)
-	//   {
-	//     throw new Error("Summary does not exists!");
-	//   }
+		const hash = await bcrypt.hash(userDTO.password, 10)
+		const data: Prisma.UserCreateInput = {
+			...userDTO,
+			password: hash
+		}
 
-	//   return await this.prisma.summary.update({
-	//     data,
-	//     where:
-	//     {
-	//       id,
-	//     }
-	//   })
-	// }
+		const updatedUser = await this.prisma.user.update({
+			data,
+			where:
+			{
+				id,
+			}
+		})
 
-	// async remove(id: number) {
-	//   const summaryExists = await this.checkSummaryExists(id)
-	//   if(!summaryExists)
-	//   {
-	//     throw new Error("Summary does not exists!");
-	//   }
+		return {
+			...updatedUser,
+			password: undefined,
+		}
+	}
 
-	//   return await this.prisma.summary.delete({
-	//     where: {
-	//       id,
-	//     }
-	//   })
-	// }
+	async remove(id: number) {
+		const userExists = await this.checkUserExists(id)
+		if (!userExists) {
+			throw new Error("User does not exists!");
+		}
+
+		return await this.prisma.user.delete({
+			where: {
+				id,
+			}
+		})
+	}
 
 	async comparePwd(password: string, hash: string) {
 		return await bcrypt.compare(password, hash);
 	}
 
-	private async checkUserExists(username: string, email: string) {
+	private async checkUserExists(id: number) {
+		const usrExists = await this.prisma.user.findUnique({
+			where: {
+				id,
+			}
+		})
+		const exists = usrExists ? true : false
+		return exists
+	}
+
+	private async checkAlredyUserOrEmailExists(username: string, email: string) {
 		const usrExists = await this.prisma.user.findUnique({
 			where: {
 				username,
