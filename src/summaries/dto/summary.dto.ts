@@ -1,7 +1,12 @@
+import { IsNotEmpty } from 'class-validator';
+
 export class SummaryDTO {
-    id?: number;
+    @IsNotEmpty()
     title: string;
+
+    @IsNotEmpty()
     subtitle: string;
+    
     body: string;
     createdAt: Date;
     updatedAt: Date;

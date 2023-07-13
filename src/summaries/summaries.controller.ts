@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, HttpException, HttpStatus, Query } from '@nestjs/common';
 import { SummariesService } from './summaries.service';
 import { SummaryDTO } from './dto/summary.dto'
 
@@ -6,28 +6,56 @@ import { SummaryDTO } from './dto/summary.dto'
   export class SummariesController {
     constructor(private readonly summariesService: SummariesService) { }
 
-    @Post()
-    create(@Body() summaryDTO: SummaryDTO) {
-      return this.summariesService.create(summaryDTO);
+    @Get()
+    async findAll(@Query() query: any) {
+      return await this.summariesService.findAll(parseInt(query.skip), parseInt(query.take), query.orderBy)
     }
 
-    @Get()
-    findAll() {
-      return this.summariesService.findAll();
-    }
+    @Post()
+    async create(@Body() summaryDTO: SummaryDTO) {
+      return await this.summariesService.create(summaryDTO);
+    } 
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
-      return this.summariesService.findOne(+id);
+    async findOne(@Param('id') id: string) {
+      try {
+        return await this.summariesService.findOne(+id)
+      } catch (error) { 
+        throw new HttpException({
+          status: HttpStatus.NOT_FOUND,
+          error: error.message,
+        }, HttpStatus.NOT_FOUND, {
+          cause: error
+        });
+      }
     }
 
     @Patch(':id')
-    update(@Param('id') id: string, @Body() summaryDTO: SummaryDTO) {
-      return this.summariesService.update(+id, summaryDTO);
+    async update(@Param('id') id: string, @Body() summaryDTO: SummaryDTO) {
+      try {
+        return await this.summariesService.update(+id, summaryDTO)
+      } catch (error) { 
+        throw new HttpException({
+          status: HttpStatus.NOT_FOUND,
+          error: error.message,
+        }, HttpStatus.NOT_FOUND, {
+          cause: error
+        });
+      }
     }
 
     @Delete(':id')
-    remove(@Param('id') id: string) {
-      return this.summariesService.remove(+id);
+    async remove(@Param('id') id: string) {
+      try {
+        await this.summariesService.remove(+id)
+        return {"message":"successfully removed"}
+      } catch (error) { 
+        throw new HttpException({
+          status: HttpStatus.NOT_FOUND,
+          error: error.message,
+        }, HttpStatus.NOT_FOUND, {
+          cause: error
+        });
+      }
     }
   }

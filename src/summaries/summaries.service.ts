@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Query } from '@nestjs/common';
 import { PrismaService } from 'src/database/prisma.service';
 import { SummaryDTO } from './dto/summary.dto';
 
@@ -17,11 +17,24 @@ export class SummariesService {
     }
   }
 
-  async findAll() {
-    return await this.prisma.summary.findMany({})
+
+  async findAll(skip: number, take: number, orderBy: boolean) {
+    return await this.prisma.summary.findMany({
+      skip: skip,
+      take: take,
+      orderBy: {
+        id: orderBy ? 'asc' : 'desc',
+      }
+    })
   }
 
   async findOne(id: number) {
+    const summaryExists = await this.checkSummaryExists(id)
+    if(!summaryExists)
+    {
+      throw new Error("Summary does not exists!");
+    }
+
     return await this.prisma.summary.findUnique({
       where: {
         id,
@@ -30,12 +43,7 @@ export class SummariesService {
   }
 
   async update(id: number, data: SummaryDTO) {
-    const summaryExists = await this.prisma.summary.findUnique({
-      where: {
-        id,
-      }
-    })
-
+    const summaryExists = await this.checkSummaryExists(id)
     if(!summaryExists)
     {
       throw new Error("Summary does not exists!");
@@ -51,10 +59,27 @@ export class SummariesService {
   }
 
   async remove(id: number) {
+    const summaryExists = await this.checkSummaryExists(id)
+    if(!summaryExists)
+    {
+      throw new Error("Summary does not exists!");
+    }
+
     return await this.prisma.summary.delete({
       where: {
         id,
       }
     })
+  }
+
+  private async checkSummaryExists(id: number)
+  {
+    const summaryExists = await this.prisma.summary.findUnique({
+      where: {
+        id,
+      }
+    })
+    const exists = summaryExists ? true : false
+    return exists
   }
 }
