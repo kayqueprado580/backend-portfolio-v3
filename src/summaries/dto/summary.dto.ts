@@ -8,6 +8,4 @@ export class SummaryDTO {
     subtitle: string;
     
     body: string;
-    createdAt: Date;
-    updatedAt: Date;
 }

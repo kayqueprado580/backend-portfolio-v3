@@ -14,9 +14,19 @@ export class UsersController {
 		return await this.usersService.findAll()
 	}
 
+	@UseGuards(AuthGuard)
 	@Post()
 	async create(@Body() data: UserDTO) {
-		return await this.usersService.create(data);
+		try {
+			return await this.usersService.create(data);
+		} catch (error) {
+			throw new HttpException({
+				status: HttpStatus.FORBIDDEN,
+				error: error.message,
+			}, HttpStatus.FORBIDDEN, {
+				cause: error
+			});
+		}
 	}
 
 	// @Get(':id')

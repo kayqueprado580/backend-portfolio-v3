@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from 'src/database/prisma.service';
 import { UserDTO } from './dto/user.dto';
-
+import { User } from './entities/user.entity';
 
 @Injectable()
 export class UsersService {
@@ -13,12 +15,6 @@ export class UsersService {
 	}
 
 	async findOneByToken(username: string) {
-		// const userExists = await this.checkUserExists(username)
-		// if(!userExists)
-		// {
-		// 	throw new Error("User does not exists!");
-		// }
-
 		return await this.prisma.user.findUnique({
 			where: {
 				username,
@@ -26,13 +22,23 @@ export class UsersService {
 		})
 	}
 
-	async create(data: UserDTO) {
-		const user = await this.prisma.user.create({
-			data
-		})
+	async create(userDTO: UserDTO): Promise<User> {
+		const userExists = await this.checkUserExists(userDTO.username, userDTO.email)
+		if (userExists) {
+			throw new Error("User or email exists!");
+		}
+
+		const hash = await bcrypt.hash(userDTO.password, 10)
+		const data: Prisma.UserCreateInput = {
+			...userDTO,
+			password: hash
+		}
+
+		const createdUser = await this.prisma.user.create({ data })
 
 		return {
-			user
+			...createdUser,
+			password: undefined,
 		}
 	}
 
@@ -80,20 +86,24 @@ export class UsersService {
 	//   })
 	// }
 
-	// private async checkUserExists(username: string)
-	// {
-	// 	const userExists = await this.prisma.user.findUnique({
-	// 		where: {
-	// 			username,
-	// 		}
-	// 	})
-	// 	const exists = userExists ? true : false
-	// 	return exists
-	// }
+	async comparePwd(password: string, hash: string) {
+		return await bcrypt.compare(password, hash);
+	}
 
-	// private async generateHash(password) {
-	// 	const salt = await bcrypt.genSalt();
-	// 	const saltOrRounds = 10;
-	// 	const hash = await bcrypt.hash(password, saltOrRounds);
-	// }
+	private async checkUserExists(username: string, email: string) {
+		const usrExists = await this.prisma.user.findUnique({
+			where: {
+				username,
+			}
+		})
+
+		const emailExists = await this.prisma.user.findUnique({
+			where: {
+				email,
+			}
+		})
+		const exists = usrExists || emailExists ? true : false
+		return exists
+	}
+
 }

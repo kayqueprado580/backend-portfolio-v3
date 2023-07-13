@@ -14,7 +14,7 @@ import { UsersService } from '../users/users.service';
 		JwtModule.register({
 			global: true,
 			secret: jwtConstants.secret,
-			signOptions: { expiresIn: '60s' },
+			signOptions: { expiresIn: '3000s' },
 		}),
 	],
 	providers: [AuthService, UsersService, PrismaService],
