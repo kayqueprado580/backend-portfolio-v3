@@ -1,17 +1,17 @@
-import { Injectable} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/database/prisma.service';
 import { ProjectDTO } from './dto/project.dto';
 
 @Injectable()
 export class ProjectsService {
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(data: ProjectDTO) {
     const project = await this.prisma.projects.create({
       data
     })
-    
+
     return {
       project
     }
@@ -20,8 +20,8 @@ export class ProjectsService {
 
   async findAll(skip: number, take: number, orderBy: boolean) {
     return await this.prisma.projects.findMany({
-      skip: skip,
-      take: take,
+      skip: skip ? skip : 0,
+      take: take ? take : 20,
       orderBy: {
         id: orderBy ? 'asc' : 'desc',
       }
@@ -30,8 +30,7 @@ export class ProjectsService {
 
   async findOne(id: number) {
     const projectExists = await this.checkProjectsExists(id)
-    if(!projectExists)
-    {
+    if (!projectExists) {
       throw new Error("Projects does not exists!");
     }
 
@@ -44,8 +43,7 @@ export class ProjectsService {
 
   async update(id: number, data: ProjectDTO) {
     const projectExists = await this.checkProjectsExists(id)
-    if(!projectExists)
-    {
+    if (!projectExists) {
       throw new Error("Projects does not exists!");
     }
 
@@ -60,8 +58,7 @@ export class ProjectsService {
 
   async remove(id: number) {
     const projectExists = await this.checkProjectsExists(id)
-    if(!projectExists)
-    {
+    if (!projectExists) {
       throw new Error("Projects does not exists!");
     }
 
@@ -72,8 +69,7 @@ export class ProjectsService {
     })
   }
 
-  private async checkProjectsExists(id: number)
-  {
+  private async checkProjectsExists(id: number) {
     const projectExists = await this.prisma.projects.findUnique({
       where: {
         id,

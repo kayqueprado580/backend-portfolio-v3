@@ -1,17 +1,17 @@
-import { Injectable} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/database/prisma.service';
 import { ContactDTO } from './dto/contact.dto';
 
 @Injectable()
 export class ContactsService {
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(data: ContactDTO) {
     const contact = await this.prisma.contact.create({
       data
     })
-    
+
     return {
       contact
     }
@@ -20,8 +20,8 @@ export class ContactsService {
 
   async findAll(skip: number, take: number, orderBy: boolean) {
     return await this.prisma.contact.findMany({
-      skip: skip,
-      take: take,
+      skip: skip ? skip : 0,
+      take: take ? take : 20,
       orderBy: {
         id: orderBy ? 'asc' : 'desc',
       }
@@ -30,8 +30,7 @@ export class ContactsService {
 
   async findOne(id: number) {
     const contactExists = await this.checkContactsExists(id)
-    if(!contactExists)
-    {
+    if (!contactExists) {
       throw new Error("Contacts does not exists!");
     }
 
@@ -44,8 +43,7 @@ export class ContactsService {
 
   async update(id: number, data: ContactDTO) {
     const contactExists = await this.checkContactsExists(id)
-    if(!contactExists)
-    {
+    if (!contactExists) {
       throw new Error("Contacts does not exists!");
     }
 
@@ -60,8 +58,7 @@ export class ContactsService {
 
   async remove(id: number) {
     const contactExists = await this.checkContactsExists(id)
-    if(!contactExists)
-    {
+    if (!contactExists) {
       throw new Error("Contacts does not exists!");
     }
 
@@ -72,8 +69,7 @@ export class ContactsService {
     })
   }
 
-  private async checkContactsExists(id: number)
-  {
+  private async checkContactsExists(id: number) {
     const contactExists = await this.prisma.contact.findUnique({
       where: {
         id,

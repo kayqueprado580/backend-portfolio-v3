@@ -20,8 +20,8 @@ export class PresentationsService {
 
   async findAll(skip: number, take: number, orderBy: boolean) {
     return await this.prisma.presentation.findMany({
-      skip: skip,
-      take: take,
+      skip: skip ? skip : 0,
+      take: take ? take : 20,
       orderBy: {
         id: orderBy ? 'asc' : 'desc',
       }

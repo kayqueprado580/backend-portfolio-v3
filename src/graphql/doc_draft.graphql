@@ -1,0 +1,83 @@
+query {
+	summaries(skip: 0, take: 3) {
+		id
+		title
+		subtitle
+		body
+	}
+	summary(id: 2) {
+		id
+		title
+		subtitle
+		body
+	}
+  presentations(skip: 0, take:10) {
+    id
+    title
+    subtitle
+    body
+  }
+	presentation(id: 2) {
+		id
+		title
+		subtitle
+		body
+	}
+
+	knowledges(skip: 0, take: 3) {
+		id
+		title
+		subtitle
+		type
+		description
+		icon
+	}
+	knowledge(id: 2) {
+		id
+		title
+		subtitle
+		type
+		description
+		icon
+	}
+
+	contacts(skip: 0, take: 3) {
+		id
+		linkedin
+		linkedin_url
+		github
+		github_url
+		locate
+		phone
+		email
+	}
+
+	contact(id: 2) {
+		id
+		linkedin
+		linkedin_url
+		github
+		github_url
+		locate
+		phone
+		email
+	}
+
+	projects(skip: 0, take: 1) {
+		id
+		title
+		subtitle
+		description
+		url
+		image
+	}
+
+	project(id: 1) {
+		id
+		title
+		subtitle
+		description
+		url
+		image
+	}
+}
