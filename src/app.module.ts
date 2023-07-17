@@ -20,6 +20,7 @@ import { ContactsModule } from './contacts/contacts.module';
             GraphQLModule.forRoot<ApolloDriverConfig>({
                   driver: ApolloDriver,
                   autoSchemaFile: true,
+                  playground: false,
                   include: [
                         SummariesModule, 
                         PresentationsModule, KnowledgesModule, ProjectsModule, 
