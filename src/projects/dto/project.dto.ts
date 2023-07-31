@@ -12,5 +12,5 @@ export class ProjectDTO {
     @IsNotEmpty()
     url: string;
 
-    image?: string;    
+    image: Buffer;    
 }

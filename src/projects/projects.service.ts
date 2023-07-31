@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/database/prisma.service';
 import { ProjectDTO } from './dto/project.dto';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class ProjectsService {
@@ -8,9 +9,18 @@ export class ProjectsService {
   constructor(private prisma: PrismaService) { }
 
   async create(data: ProjectDTO) {
+    const imageBase64 = data.image.toString('base64');
+    const newData: Prisma.ProjectsCreateInput = {
+      ...data,
+      image: imageBase64,
+    };
     const project = await this.prisma.projects.create({
-      data
-    })
+      data: newData,
+    });
+
+    // const project = await this.prisma.projects.create({
+    //   data
+    // })
 
     return {
       project
@@ -47,13 +57,33 @@ export class ProjectsService {
       throw new Error("Projects does not exists!");
     }
 
-    return await this.prisma.projects.update({
-      data,
-      where:
-      {
+    // Converte o buffer da imagem para string base64
+    const imageBase64 = data.image?.toString('base64') || null
+
+    // Cria um novo objeto de data para incluir a imagem em base64
+    const newData: Prisma.ProjectsUpdateInput = {
+      ...data,
+      image: imageBase64, // Salva a imagem como string base64 ou null caso não tenha sido fornecida
+    }
+
+    const updatedProject = await this.prisma.projects.update({
+      data: newData,
+      where: {
         id,
-      }
+      },
     })
+
+    return {
+      project: updatedProject,
+    }
+
+    // return await this.prisma.projects.update({
+    //   data,
+    //   where:
+    //   {
+    //     id,
+    //   }
+    // })
   }
 
   async remove(id: number) {

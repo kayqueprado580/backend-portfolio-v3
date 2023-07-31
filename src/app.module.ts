@@ -1,5 +1,6 @@
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { ConfigModule } from '@nestjs/config';
 
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
@@ -14,21 +15,22 @@ import { ProjectsModule } from './projects/projects.module';
 import { ContactsModule } from './contacts/contacts.module';
 
 @Module({
-      imports: [
-            UsersModule,
-            AuthModule, SummariesModule, PresentationsModule, KnowledgesModule, ProjectsModule, ContactsModule,
-            GraphQLModule.forRoot<ApolloDriverConfig>({
-                  driver: ApolloDriver,
-                  autoSchemaFile: true,
-                  playground: false,
-                  include: [
-                        SummariesModule, 
-                        PresentationsModule, KnowledgesModule, ProjectsModule, 
-                        ContactsModule]
-            }),
-      ],
-      controllers: [
-            AuthController, AppController],
-      providers: [AppService],
+	imports: [
+		ConfigModule.forRoot(),
+		UsersModule,
+		AuthModule, SummariesModule, PresentationsModule, KnowledgesModule, ProjectsModule, ContactsModule,
+		GraphQLModule.forRoot<ApolloDriverConfig>({
+			driver: ApolloDriver,
+			autoSchemaFile: true,
+			playground: false,
+			include: [
+				SummariesModule,
+				PresentationsModule, KnowledgesModule, ProjectsModule,
+				ContactsModule],
+		}),
+	],
+	controllers: [
+		AuthController, AppController],
+	providers: [AppService],
 })
 export class AppModule { }

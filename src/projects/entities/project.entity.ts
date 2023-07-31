@@ -12,6 +12,7 @@ export class Project {
   description: string;
   @Field()
   url: string;
-  @Field()
-  image: string;
+
+  @Field({ nullable: true })
+  image?: string;
 }
